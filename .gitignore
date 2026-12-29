@@ -1,0 +1,11 @@
+# Dependencies 노드모듈스 폴더 제외
+node_modules/
+
+# Environment variables 환경변수파일제외
+.env
+
+# macOS 맥OS에서 자동 생성하는 폴더정보 파일 제외
+.DS_Store
+
+# Log 확장자가 .log인 모든 파일 제외
+*.log
