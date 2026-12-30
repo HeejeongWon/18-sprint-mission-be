@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import connectDB from "./db.js";
 import Product from "./models/Product.js";
+import cors from "cors";
 
 // 환경변수 불러오기
 dotenv.config({ quiet: true }); //dotenv가 제공하는 메서드로 .env에 작성한 값을 process.env서 사용할수 있게.
@@ -9,6 +10,7 @@ dotenv.config({ quiet: true }); //dotenv가 제공하는 메서드로 .env에 �
 // Express 로 앱생성 하여 변수로 저장.
 const app = express();
 
+app.use(cors()); //개발하는 동안은 모든 출처에 대해 CORS 허용.
 app.use(express.json()); // JSON 요청 본문을 해석하여 req.body에 담아주는 Express의 미들웨어 등록
 
 // 2. 포트번호 설정
@@ -48,18 +50,27 @@ app.get("/products", async (req, res) => {
   // 검색 결과 전체 상품 개수
   const totalCount = result.length;
 
-  // 페이지네이션. list는 해당 페이지에 표시할 상품들을 담은 배열.
+  // 페이지네이션. pagedProducts 는 해당 페이지에 표시할 상품들을 담은 배열.
   // 나중에 프론트엔드에서는 offset = (page-1) * limit 로 활용.
   // 프론트엔드에서 전달받은 offset과 limit을 기준으로
   // index가 offset 이상, offset + limit 미만인 상품만 추출
-  const list = result.filter(
+  const pagedProducts = result.filter(
     (item, index) => index >= offset && index < offset + limit,
   );
+
+  // list 는 프론트엔드로 보낼 정보로 상품을 담은 배열.
+  const list = pagedProducts.map((item) => ({
+    id: item._id,
+    name: item.name,
+    price: item.price,
+    favoriteCount: item.favoriteCount,
+    createdAt: item.createdAt,
+  }));
 
   res.status(200).json({ list, totalCount });
 });
 
-// 5. 특정 항목 조회하기
+// 5. 특정 상품 조회하기
 app.get("/products/:id", async (req, res) => {
   const id = req.params.id;
   const product = await Product.findById(id);
@@ -68,7 +79,15 @@ app.get("/products/:id", async (req, res) => {
     res.status(404).json({ message: "상품을 찾을 수 없습니다" });
     return;
   }
-  res.status(200).json(product);
+  res.status(200).json({
+    id: product._id,
+    name: product.name,
+    description: product.description,
+    price: product.price,
+    tags: product.tags,
+    favoriteCount: product.favoriteCount,
+    createdAt: product.createdAt,
+  });
 });
 
 // 6. 상품 등록하기

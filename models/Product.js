@@ -23,6 +23,11 @@ const productSchema = new mongoose.Schema(
       type: [{ type: String, trim: true }],
       required: [true, "태그는 필수입니다."],
     },
+    favoriteCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
   },
   {
     // 스키마 전체에 적용할 옵션 설정
