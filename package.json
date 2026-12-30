@@ -5,7 +5,8 @@
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon --quiet app.js"
+    "dev": "nodemon --quiet app.js",
+    "seed": "node seed.js"
   },
   "repository": {
     "type": "git",

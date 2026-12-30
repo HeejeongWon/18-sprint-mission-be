@@ -1,5 +1,6 @@
 @baseUrl = http://localhost:3000
 
+
 GET {{baseUrl}}/
 
 ### 상품 목록 조회
@@ -9,7 +10,7 @@ GET {{baseUrl}}/products
 GET {{baseUrl}}/users
 
 ### 상품 상세 조회
-GET {{baseUrl}}/products/1
+GET {{baseUrl}}/products/6b34a7f6ae116a2f4709f231
 
 
 ### 존재하지 않는 상품 조회
@@ -33,15 +34,15 @@ Content-Type: application/json
 }
 
 ### 상품 수정
-PATCH {{baseUrl}}/products/2
+PATCH {{baseUrl}}/products/6b34a7f6ae116a2f4709f231
 Content-Type: application/json
 
 {
-    "price" : 90000
+    "price" : 500
 }
 
 ### 상품 삭제
-DELETE {{baseUrl}}/products/3
+DELETE {{baseUrl}}/products/6b34a7f6ae116a2f4709f231
 
 
 

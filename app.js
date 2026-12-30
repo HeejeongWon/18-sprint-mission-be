@@ -1,6 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import connectDB from "./db.js";
+import Product from "./models/Product.js";
 
 // 환경변수 불러오기
 dotenv.config({ quiet: true }); //dotenv가 제공하는 메서드로 .env에 작성한 값을 process.env서 사용할수 있게.
@@ -13,21 +14,6 @@ app.use(express.json()); // JSON 요청 본문을 해석하여 req.body에 담�
 // 2. 포트번호 설정
 const PORT = process.env.PORT || 3000;
 
-// 임시데이터 (나중에 DB로 교체)
-const products = [
-  {
-    id: 1,
-    name: "아이폰 15",
-    price: 800000,
-  },
-  {
-    id: 2,
-    name: "아이폰 17",
-    price: 10000,
-  },
-];
-let nextProductId = 3;
-
 // 3. 기본 라우트: 루트 경로(/)로 GET 요청이 들어오면 콜백 함수 실행
 app.get("/", (req, res) => {
   console.log("사용자가 접속했습니다");
@@ -35,21 +21,21 @@ app.get("/", (req, res) => {
 });
 
 // 4. 상품 목록 조회 라우트 app.메서드(경로, 처리함수)
-app.get("/products", (req, res) => {
+app.get("/products", async (req, res) => {
   console.log("상품 목록 조회 요청이 들어왔습니다");
 
   const keyword = req.query.keyword;
-  let result = products;
+  let result = await Product.find();
   if (keyword) {
-    result = products.filter((item) => item.name.includes(keyword));
+    result = result.filter((item) => item.name.includes(keyword));
   }
   res.status(200).json(result);
 });
 
 // 5. 특정 항목 조회하기
-app.get("/products/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const product = products.find((item) => item.id === id);
+app.get("/products/:id", async (req, res) => {
+  const id = req.params.id;
+  const product = await Product.findById(id);
 
   if (!product) {
     res.status(404).json({ message: "상품을 찾을 수 없습니다" });
@@ -59,7 +45,7 @@ app.get("/products/:id", (req, res) => {
 });
 
 // 6. 상품 등록하기
-app.post("/products", (req, res) => {
+app.post("/products", async (req, res) => {
   const { name, description, price, tags } = req.body ?? {};
 
   // 상품명 필수 입력 검사
@@ -75,8 +61,8 @@ app.post("/products", (req, res) => {
   }
 
   //가격 유효성 검사
-  if (typeof price !== "number" || price <= 0) {
-    res.status(400).json({ message: "판매가격은 0보다 큰 숫자여야 합니다." });
+  if (typeof price !== "number" || price < 0) {
+    res.status(400).json({ message: "판매가격은 0 이상, 숫자여야 합니다." });
     return;
   }
 
@@ -86,50 +72,52 @@ app.post("/products", (req, res) => {
     return;
   }
 
-  const newProduct = {
-    id: nextProductId++,
+  const newProduct = await Product.create({
     name,
     description,
     price,
     tags,
-  };
-
-  products.push(newProduct);
+  });
 
   res.status(201).json(newProduct);
   return;
 });
 
 // 상품 수정하기
-app.patch("/products/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const index = products.findIndex((item) => item.id === id);
+app.patch("/products/:id", async (req, res) => {
+  const id = req.params.id;
 
-  if (index === -1) {
+  // Product.findByIdAndUpdate(상품ID, 수정할데이터, 옵션);
+  const updatedProduct = await Product.findByIdAndUpdate(id, req.body, {
+    returnDocument: "after",
+    runValidators: true,
+    // returnDocument: "after"	수정 완료 후의 상품 반환
+    // runValidators: true	수정 시 스키마 유효성 검사 실행
+  });
+
+  if (!updatedProduct) {
     res.status(404).json({ message: "상품을 찾을 수 없습니다." });
     return;
   }
 
-  const product = products[index];
-  products[index] = { ...product, ...req.body, id: product.id };
-
-  res.status(200).json(products[index]);
+  res.status(200).json(updatedProduct);
   return;
 });
 
 // 상품 삭제하기
-app.delete("/products/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const index = products.findIndex((item) => item.id === id);
+app.delete("/products/:id", async (req, res) => {
+  const id = req.params.id;
+  const deletedProduct = await Product.findByIdAndDelete(id);
 
-  if (index === -1) {
+  if (!deletedProduct) {
     res.status(404).json({ message: "상품을 찾을 수 없습니다." });
     return;
   }
 
-  // 배열.splice(시작 인덱스, 삭제할 개수); splice()는 삭제한 요소를 배열로 반환함.
-  const deleted = products.splice(index, 1)[0];
-  res.status(200).json({ message: "상품이 삭제되었습니다", data: deleted });
+  res
+    .status(200)
+    .json({ message: "상품이 삭제되었습니다", data: deletedProduct });
+  return;
 });
 //서버 시작 전에 몽고DB연결
 await connectDB();
