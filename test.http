@@ -14,11 +14,11 @@ GET {{baseUrl}}/products/6b34a7f6ae116a2f4709f231
 
 
 ### 존재하지 않는 상품 조회
-GET {{baseUrl}}/products/9999
+GET {{baseUrl}}/products/6b34a7f6ae116a2f4709f231
 
 
 ### 상품검색
-GET {{baseUrl}}/products?keyword=15
+GET {{baseUrl}}/products?offset=10&limit=10
 
 
 ### 상품등록
@@ -45,4 +45,20 @@ Content-Type: application/json
 DELETE {{baseUrl}}/products/6b34a7f6ae116a2f4709f231
 
 
+### 페이지네이션 - 첫번째 페이지
+GET {{baseUrl}}/products?offset=0&limit=10
 
+### 페이지네이션 - 두번째 페이지
+GET {{baseUrl}}/products?offset=10&limit=10
+
+### 페이지네이션 - 마지막 페이지
+GET {{baseUrl}}/products?offset=50&limit=10
+
+### 페이지네이션 - 범위를 벗어난 페이지
+GET {{baseUrl}}/products?offset=60&limit=10
+
+### 페이지네이션 - 검색어와 페이지
+GET {{baseUrl}}/products?keyword=캠핑&offset=2&limit=2
+
+### 페이지네이션 - 검색어 + 최신순 정렬 + 페이지
+GET {{baseUrl}}/products?keyword=캠핑&orderBy=recent&offset=2&limit=2

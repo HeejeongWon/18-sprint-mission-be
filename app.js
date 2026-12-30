@@ -25,11 +25,38 @@ app.get("/products", async (req, res) => {
   console.log("상품 목록 조회 요청이 들어왔습니다");
 
   const keyword = req.query.keyword;
-  let result = await Product.find();
-  if (keyword) {
-    result = result.filter((item) => item.name.includes(keyword));
+  const orderBy = req.query.orderBy;
+  const offset = Number(req.query.offset ?? 0);
+  const limit = Number(req.query.limit ?? 10);
+
+  // 상품 조회 및 정렬
+  let result;
+
+  if (orderBy === "recent") {
+    result = await Product.find().sort({ createdAt: -1 }); //-1은 내림차순,높은가격순,최신날짜순
+  } else {
+    result = await Product.find();
   }
-  res.status(200).json(result);
+
+  // 상품 검색
+  if (keyword) {
+    result = result.filter(
+      (item) =>
+        item.name.includes(keyword) || item.description.includes(keyword),
+    );
+  }
+  // 검색 결과 전체 상품 개수
+  const totalCount = result.length;
+
+  // 페이지네이션. list는 해당 페이지에 표시할 상품들을 담은 배열.
+  // 나중에 프론트엔드에서는 offset = (page-1) * limit 로 활용.
+  // 프론트엔드에서 전달받은 offset과 limit을 기준으로
+  // index가 offset 이상, offset + limit 미만인 상품만 추출
+  const list = result.filter(
+    (item, index) => index >= offset && index < offset + limit,
+  );
+
+  res.status(200).json({ list, totalCount });
 });
 
 // 5. 특정 항목 조회하기
@@ -119,6 +146,28 @@ app.delete("/products/:id", async (req, res) => {
     .json({ message: "상품이 삭제되었습니다", data: deletedProduct });
   return;
 });
+
+// 공통 에러 처리 미들웨어. next 	다음 미들웨어로 전달하는 함수. Express에서는 매개변수가 4개인 함수를 에러 처리 미들웨어로 인식
+app.use((error, req, res, next) => {
+  if (error.name === "ValidationError") {
+    res.status(400).json({ message: error.message });
+    return;
+  }
+  if (error.name === "CastError") {
+    res.status(400).json({ message: "잘못된 데이터 형식입니다." });
+    return;
+  }
+  if (error.type === "entity.parse.failed") {
+    //요청 본문에 쉼표나 따옴표 등을 잘못 작성한 경우
+    res.status(400).json({ message: "잘못된 JSON 형식입니다" });
+    return;
+  }
+  console.error(error);
+
+  res.status(500).json({ message: "서버 내부 오류가 발생했습니다" });
+  return;
+});
+
 //서버 시작 전에 몽고DB연결
 await connectDB();
 
