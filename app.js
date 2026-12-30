@@ -31,6 +31,17 @@ app.get("/products", async (req, res) => {
   const offset = Number(req.query.offset ?? 0);
   const limit = Number(req.query.limit ?? 10);
 
+  // offset 유효성 검사
+  if (!(offset >= 0)) {
+    res.status(400).json({ message: "offset은 0 이상이어야 합니다." });
+    return;
+  }
+  // limit 유효성 검사
+  if (!(limit >= 1)) {
+    res.status(400).json({ message: "limit은 1 이상이어야 합니다." });
+    return;
+  }
+
   // 상품 조회 및 정렬
   let result;
 

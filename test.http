@@ -1,4 +1,4 @@
-@baseUrl = http://localhost:3000
+@baseUrl = https://panda-market-api-heejeong.onrender.com
 
 
 GET {{baseUrl}}/
@@ -10,15 +10,21 @@ GET {{baseUrl}}/products
 GET {{baseUrl}}/users
 
 ### 상품 상세 조회
-GET {{baseUrl}}/products/6b34a7f6ae116a2f4709f231
+GET {{baseUrl}}/products/6b34cbe2f34d380a1896a77c
 
 
 ### 존재하지 않는 상품 조회
-GET {{baseUrl}}/products/6b34a7f6ae116a2f4709f231
+GET {{baseUrl}}/products/000000000000000000000000
+
+### 잘못된 ID 형식 (400)
+GET {{baseUrl}}/products/abc
 
 
-### 상품검색
-GET {{baseUrl}}/products?offset=10&limit=10
+### 상품명 검색
+GET {{baseUrl}}/products?keyword=캠핑
+
+### 상품 소개 검색
+GET {{baseUrl}}/products?keyword=어릴
 
 
 ### 상품등록
@@ -34,7 +40,7 @@ Content-Type: application/json
 }
 
 ### 상품 수정
-PATCH {{baseUrl}}/products/6b34a7f6ae116a2f4709f231
+PATCH {{baseUrl}}/products/6b34cbe2f34d380a1896a77c
 Content-Type: application/json
 
 {
@@ -42,7 +48,7 @@ Content-Type: application/json
 }
 
 ### 상품 삭제
-DELETE {{baseUrl}}/products/6b34a7f6ae116a2f4709f231
+DELETE {{baseUrl}}/products/6b34cbe2f34d380a1896a77c
 
 
 ### 페이지네이션 - 첫번째 페이지
@@ -62,3 +68,15 @@ GET {{baseUrl}}/products?keyword=캠핑&offset=2&limit=2
 
 ### 페이지네이션 - 검색어 + 최신순 정렬 + 페이지
 GET {{baseUrl}}/products?keyword=캠핑&orderBy=recent&offset=2&limit=2
+
+### offset에 음수 입력
+GET {{baseUrl}}/products?offset=-1
+
+### offset에 문자 입력
+GET {{baseUrl}}/products?offset=abc
+
+### limit에 0 입력
+GET {{baseUrl}}/products?limit=0
+
+### limit에 문자 입력
+GET {{baseUrl}}/products?limit=abc
