@@ -1,12 +1,17 @@
 import express from "express";
+import dotenv from "dotenv";
+import connectDB from "./db.js";
 
-// 1. Express 실행하여(앱을 만들어) 변수로 저장.
+// 환경변수 불러오기
+dotenv.config({ quiet: true }); //dotenv가 제공하는 메서드로 .env에 작성한 값을 process.env서 사용할수 있게.
+
+// Express 로 앱생성 하여 변수로 저장.
 const app = express();
 
 app.use(express.json()); // JSON 요청 본문을 해석하여 req.body에 담아주는 Express의 미들웨어 등록
 
-// 2. 포트번호 설정 http://localhost:3000 가 되도록
-const PORT = 3000;
+// 2. 포트번호 설정
+const PORT = process.env.PORT || 3000;
 
 // 임시데이터 (나중에 DB로 교체)
 const products = [
@@ -126,6 +131,8 @@ app.delete("/products/:id", (req, res) => {
   const deleted = products.splice(index, 1)[0];
   res.status(200).json({ message: "상품이 삭제되었습니다", data: deleted });
 });
+//서버 시작 전에 몽고DB연결
+await connectDB();
 
 // 서버 시작하기 app.listen(포트번호, 서버가 실행되면 호출할 함수);
 app.listen(PORT, () => {
